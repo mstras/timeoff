@@ -64,3 +64,17 @@ jobs:
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
+      - name: Start the published image the way the README says
+        if: github.ref == 'refs/heads/main'
+        run: |
+          mkdir /tmp/try && cp compose.yaml /tmp/try && cd /tmp/try
+          docker compose up -d
+          for i in $(seq 1 20); do curl -fs localhost:8095/healthz && break; sleep 2; done
+          docker compose logs
+          curl -fs localhost:8095/setup | grep "Set up Time Off"
+          docker compose logs | grep "setup code"
+          test "$(docker exec timeoff stat -c %u /data/timeoff.db)" = 1000
+          docker compose restart && sleep 5 && curl -fs localhost:8095/healthz
+          token=$(curl -s "https://ghcr.io/token?scope=repository:${{ github.repository }}:pull" | jq -r '.token // empty')
+          code=$(curl -s -o /dev/null -w "%{http_code}" -H "Authorization: Bearer $token" -H "Accept: application/vnd.oci.image.index.v1+json" "https://ghcr.io/v2/${{ github.repository }}/manifests/latest")
+          echo "::notice::Pull without signing in returns $code (200 means the image is public)"
