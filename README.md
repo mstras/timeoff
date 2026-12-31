@@ -58,3 +58,7 @@ pytest
 ```
 
 The typeface is Schibsted Grotesk, under the SIL Open Font License (`app/static/font-LICENSE.txt`).
+
+## License
+
+Copyright (c) 2026 Michael Strasser. All rights reserved. The source is published for viewing only; see `LICENSE`.
