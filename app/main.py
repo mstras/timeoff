@@ -8,7 +8,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
-from . import admin, auth, db, jobs, leave, notify, staff
+from . import admin, agents, auth, db, jobs, leave, notify, staff
 from .leave import Problem
 from .staff import set_session
 from .web import HERE, SignIn, conn, day, go, page
@@ -31,7 +31,8 @@ async def life(app):
         log.info("First run. Open Time Off in a browser and enter this setup code: %s", setup_code)
     c.close()
     task = None if env("DISABLE_JOBS") else asyncio.create_task(jobs.run())
-    yield
+    async with agents.running():
+        yield
     if task:
         task.cancel()
     notify.pool.shutdown(wait=True)
@@ -43,7 +44,7 @@ app.mount("/static", StaticFiles(directory=HERE / "static"), name="static")
 
 @app.middleware("http")
 async def guard(request: Request, call_next):
-    if request.method not in ("GET", "HEAD"):
+    if request.method not in ("GET", "HEAD") and request.url.path not in ("/oauth/register", "/oauth/token", "/oauth/revoke"):
         site = request.headers.get("sec-fetch-site")
         origin = request.headers.get("origin", "")
         own = {request.headers.get("host", ""), urlsplit(notify.base()).netloc}
@@ -52,7 +53,7 @@ async def guard(request: Request, call_next):
     r = await call_next(request)
     r.headers["X-Content-Type-Options"] = "nosniff"
     r.headers["Referrer-Policy"] = "same-origin"
-    r.headers["Content-Security-Policy"] = "default-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
+    r.headers.setdefault("Content-Security-Policy", "default-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
     if notify.base().startswith("https"):
         r.headers["Strict-Transport-Security"] = "max-age=31536000"
     if not request.url.path.startswith("/static"):
@@ -246,3 +247,5 @@ def google_back(request: Request, code: str = "", state: str = "", c=Depends(con
 
 app.include_router(staff.r)
 app.include_router(admin.r)
+app.include_router(agents.r)
+app.add_middleware(agents.Gate)

@@ -73,6 +73,18 @@ CREATE TABLE audit(id INTEGER PRIMARY KEY, at TEXT NOT NULL, actor TEXT NOT NULL
   action TEXT NOT NULL, detail TEXT NOT NULL DEFAULT '');
 """
 
+# Each entry brings an existing database from version n to n+1. Never edit one that has shipped.
+MIGRATIONS = ["""
+CREATE TABLE oauth_clients(id TEXT PRIMARY KEY, name TEXT NOT NULL, redirects TEXT NOT NULL, created TEXT NOT NULL);
+CREATE TABLE oauth_codes(
+  hash TEXT PRIMARY KEY, client_id TEXT NOT NULL, user_id INTEGER NOT NULL, redirect TEXT NOT NULL,
+  challenge TEXT NOT NULL, can_decide INTEGER NOT NULL, expires REAL NOT NULL);
+CREATE TABLE agent_tokens(
+  id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users, name TEXT NOT NULL, client_id TEXT,
+  can_decide INTEGER NOT NULL DEFAULT 0, access_hash TEXT NOT NULL UNIQUE, access_expires REAL NOT NULL,
+  refresh_hash TEXT UNIQUE, refresh_expires REAL, created TEXT NOT NULL, last_used TEXT);
+"""]
+
 
 def path():
     return DATA / "timeoff.db"
@@ -91,6 +103,8 @@ def init():
     c.execute("PRAGMA journal_mode=WAL")
     if c.execute("PRAGMA user_version").fetchone()[0] == 0:
         c.executescript("BEGIN;" + SCHEMA + "PRAGMA user_version=1;COMMIT;")
+    for v in range(c.execute("PRAGMA user_version").fetchone()[0], len(MIGRATIONS) + 1):
+        c.executescript(f"BEGIN;{MIGRATIONS[v - 1]}PRAGMA user_version={v + 1};COMMIT;")
     c.close()
 
 

@@ -1,5 +1,6 @@
 import csv, io, secrets
 from datetime import timedelta
+from urllib.parse import urlencode
 
 from fastapi import APIRouter, Depends, File, Form, Request, UploadFile
 from fastapi.responses import FileResponse, Response
@@ -124,6 +125,8 @@ async def save_person(pid: str, request: Request, c=Depends(conn)):
             c.execute(f"UPDATE users SET {','.join(k + '=?' for k in v)} WHERE id=?", (*v.values(), p["id"]))
             if p["active"] and not v["active"]:
                 c.execute("UPDATE users SET session_ver=session_ver+1 WHERE id=?", (p["id"],))
+            if v["role"] != "admin" or not v["active"]:
+                c.execute("DELETE FROM agent_tokens WHERE user_id=?", (p["id"],))
             new = person(c, p["id"])
             if any(p[k] != new[k] for k in ("workdays", "day_minutes")):
                 leave.recount(c, user_id=p["id"])
@@ -341,8 +344,11 @@ def report_file(start: str = "", end: str = "", c=Depends(conn)):
 
 @r.get("/settings")
 def settings(request: Request, c=Depends(conn)):
+    token = db.get(c, "company_feed")
+    feed = f"{site(request)}/feed/{token}.ics" if token else ""
+    add = "https://calendar.google.com/calendar/r?" + urlencode({"cid": "webcal://" + feed.split("://", 1)[1]}) if feed else ""
     files = sorted(jobs.backup_dir().glob("timeoff-*.db"), reverse=True)
-    return page(request, "settings", s={k: db.get(c, k) for k in ("chat_approvals", "chat_team", "mail_error", "chat_error", "backup_error", "us_holidays")},
+    return page(request, "settings", feed=feed, add=add, public=notify.base().startswith("https"), s={k: db.get(c, k) for k in ("chat_approvals", "chat_team", "mail_error", "chat_error", "backup_error", "us_holidays")},
                 mail=notify.mail_ready(), base=notify.base(), backups=[f.name for f in files[:5]], google=bool(notify.env("GOOGLE_CLIENT_ID")),
                 audit=db.rows(c, "SELECT * FROM audit ORDER BY id DESC LIMIT 60"))
 
@@ -355,6 +361,10 @@ def save_settings(request: Request, action: str = Form("save"), chat_approvals: 
             raise Problem("Set BASE_URL, SMTP_HOST and SMTP_FROM first, then restart.")
         notify.email(u["email"], "Time Off test email", "Email from Time Off is working.", notify.base())
         return go(request, "/settings", f"Test sent to {u['email']}. Reload this page if it doesn't arrive; any error shows here")
+    if action in ("feed", "feed_off"):
+        db.put(c, "company_feed", secrets.token_urlsafe(24) if action == "feed" else "")
+        db.audit(c, u["name"], "Made a company calendar link" if action == "feed" else "Turned off the company calendar link")
+        return go(request, "/settings#calendar", "Company calendar link is ready" if action == "feed" else "Company calendar link is off")
     if action == "backup":
         return go(request, "/settings", f"Saved {jobs.backup().name}")
     for k, v in (("chat_approvals", chat_approvals.strip()), ("chat_team", chat_team.strip())):

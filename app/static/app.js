@@ -19,7 +19,7 @@ document.addEventListener('submit', async e => {
     if (j.go) {
       stay = false;
       const to = new URL(j.go, location);
-      if (to.pathname + to.search === location.pathname + location.search) { location.hash = to.hash; location.reload(); } else location.href = j.go;
+      if (to.origin + to.pathname + to.search === location.origin + location.pathname + location.search) { location.hash = to.hash; location.reload(); } else location.href = j.go;
     }
     else if (j.need) { const c = $('#code'); c.hidden = false; $('input', c).focus(); err.hidden = true; }
     else { err.textContent = j.error; err.hidden = false; err.scrollIntoView({block: 'nearest'}); }

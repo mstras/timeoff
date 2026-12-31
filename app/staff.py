@@ -1,5 +1,5 @@
 import calendar as cal
-import secrets
+import secrets, time
 from datetime import date, timedelta
 
 import pyotp, segno
@@ -203,8 +203,9 @@ def calendar_page(request: Request, m: str = "", team: str = "", u=Depends(user)
 
 @r.get("/feed/{token}.ics")
 def feed(token: str, c=Depends(conn)):
+    company = db.get(c, "company_feed")
     u = db.one(c, "SELECT * FROM users WHERE feed_token=? AND active=1", token)
-    if not u:
+    if not u and not (company and secrets.compare_digest(company.encode(), token.encode())):
         return Response(status_code=404)
     return Response(ics.feed(c, u), media_type="text/calendar; charset=utf-8", headers={"Cache-Control": "private, max-age=900"})
 
@@ -215,7 +216,8 @@ def account(request: Request, u=Depends(user), c=Depends(conn)):
     if u["totp"] and not u["totp_on"]:
         qr = segno.make(pyotp.TOTP(u["totp"]).provisioning_uri(u["email"], issuer_name="Time Off")).svg_inline(scale=5, light="#fff")
     ap = [x["name"] for x in db.rows(c, "SELECT name, id FROM users WHERE id IN (?,?)", u["approver_id"], u["approver2_id"])]
-    return page(request, "account", feed=f"{site(request)}/feed/{u['feed_token']}.ics", qr=qr, approvers=ap)
+    agents = db.rows(c, "SELECT * FROM agent_tokens WHERE user_id=? AND COALESCE(refresh_expires,access_expires)>? ORDER BY id DESC", u["id"], time.time())
+    return page(request, "account", agents=agents, mcp=site(request) + "/mcp", public=notify.base().startswith("https"), feed=f"{site(request)}/feed/{u['feed_token']}.ics", qr=qr, approvers=ap)
 
 
 @r.post("/account/password")

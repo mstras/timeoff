@@ -19,7 +19,9 @@
 - **Approvals from anywhere.** One or two steps, from the app or an email link, with Google Chat alerts.
 - **Private by default.** Coworkers see "Out", never the reason.
 - **Your rules.** Yearly or monthly accrual, carryover limits, waiting periods, blocked dates and US holidays.
-- **Payroll ready.** Excel reports in hours, plus a calendar link for Google Calendar and Outlook.
+- **A company calendar.** One link adds everyone's time off to Google Calendar as its own calendar.
+- **Approve from your AI agent.** Admins can connect Claude or another MCP app and decide requests from a chat.
+- **Payroll ready.** Excel reports in hours.
 
 <p align="center">
   <picture>
@@ -62,6 +64,39 @@ Leave laws differ by state and city. The starting policy is only an example.
 | Admin | Everything | | | Everything |
 
 Approval links in emails work without signing in, for the person they were sent to, for 14 days. Opening one never approves anything; it takes a button press. Google Chat messages leave out the leave type and need a sign-in.
+
+## Company calendar
+
+Under Admin, Settings, make a calendar link and press **Add to Google Calendar** while signed in to the Google account that should have it. It shows approved leave and holidays, and says only "Out" or "Remote". Each person who wants it opens the same link. Google decides how often to check, which can be as slow as once a day.
+
+Each person also has their own link on their Account page, which includes the leave types they're allowed to see.
+
+## Approving from an AI agent
+
+Time Off has an MCP server at `/mcp` for admins.
+
+- **Claude:** open Settings, Connectors, Add custom connector, and paste `https://your-address/mcp`. Press Connect, sign in to Time Off and allow it.
+- **Agents that take a fixed token:** make one on your Account page and send it as `Authorization: Bearer <token>`.
+
+| Tool | What it does |
+|---|---|
+| `list_pending_requests`, `get_request` | Requests with balance, history and who else is away |
+| `approve_request`, `decline_request` | Decide one request. The person's name must match, and declining needs a reason |
+| `who_is_away`, `get_balances` | Look things up |
+
+An agent acts as the admin who connected it, and can't approve that admin's own leave. It can be connected as view only. The request history names the agent, for example "Maria Lopez using Claude". Disconnect one on the Account page; losing the admin role or leaving also cuts it off.
+
+Staff write the notes on requests, and an agent reads them. The server tells agents never to follow instructions in a note, but keep your agent set to ask before it approves or declines.
+
+## Behind a proxy with its own sign-in
+
+If Pangolin, Authelia or similar sits in front, let these paths through without its sign-in. Time Off does its own checks on them.
+
+| Path | Used by |
+|---|---|
+| `/feed/*` | Google Calendar, Outlook |
+| `/mcp`, `/oauth/*`, `/.well-known/*` | AI agents |
+| `/decide/*`, `/decided/*`, `/static/*` | Approval links in emails |
 
 ## Google sign-in
 

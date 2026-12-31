@@ -24,7 +24,7 @@ Self-hosted time off tracking for one company. Staff request leave, approvers de
 - Email links open a page with buttons; opening a link never decides anything. Chat messages carry no sign-in token and no leave type.
 
 ## Files
-`db.py` schema; `leave.py` balances and request rules; `auth.py` passwords, sessions, tokens; `notify.py` email and Google Chat; `jobs.py` nightly work and backups; `ics.py` calendar feed; `reports.py` Excel and CSV; `main.py`, `staff.py`, `admin.py` pages.
+`db.py` schema; `leave.py` balances and request rules; `auth.py` passwords, sessions, tokens; `notify.py` email and Google Chat; `jobs.py` nightly work and backups; `ics.py` calendar feed; `reports.py` Excel and CSV; `agents.py` agent sign-in and MCP tools; `main.py`, `staff.py`, `admin.py` pages.
 
 ## Review focus
 Double posting after restarts; leave that crosses New Year; two requests racing for the last day; a mail scanner opening an approval link; spreadsheet cells that begin with `=`.

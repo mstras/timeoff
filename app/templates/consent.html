@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block cls %}narrow{% endblock %}{% block body %}<h1>Connect {{ agent }} to Time Off?</h1>
+<p>It will act as {{ me.name }} and can see every request, leave type, note and balance.</p>
+<p class="soft">You'll be sent back to <b>{{ host }}</b>.{% if local %} That is a program on this computer. Continue only if you just started connecting it.{% else %} Continue only if you just started this from there.{% endif %}</p>
+<form method="post" action="/oauth/authorize"><input type="hidden" name="ticket" value="{{ ticket }}">
+<label class="check"><input type="checkbox" name="can_decide" value="1" checked>Let it approve and decline requests for me</label>
+<p class="err" hidden></p><div class="acts"><button name="choice" value="allow">Connect</button><button name="choice" value="deny" class="alt">Cancel</button></div></form>
+<p class="soft">You can disconnect it any time on your Account page.</p>{% endblock %}

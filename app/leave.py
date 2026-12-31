@@ -298,8 +298,9 @@ def can_see_type(viewer, person):
     return viewer["role"] == "admin" or viewer["id"] in (person["user_id"], person["approver_id"], person["approver2_id"])
 
 
-def decide(c, actor, rid, approve, note="", step=None):
-    """Returns the new status. `step` guards against a stale page or link deciding the wrong step."""
+def decide(c, actor, rid, approve, note="", step=None, via=""):
+    """Returns the new status. `via` names the agent the actor used, for the history. `step` guards against a stale page or link deciding the wrong step."""
+    name = actor["name"] + (f" using {via}" if via else "")
     with db.tx(c):
         req = load(c, rid)
         if not req or not can_decide(c, actor, req) or (step and step != req["step"]):
@@ -309,11 +310,11 @@ def decide(c, actor, rid, approve, note="", step=None):
         second = req["approver2_id"] and req["approver2_id"] != req["user_id"]
         if approve and req["step"] == 1 and second and actor["id"] != req["approver2_id"]:
             c.execute("UPDATE requests SET step=2 WHERE id=?", (rid,))
-            log(c, rid, actor["name"], "Approved, first step", note)
+            log(c, rid, name, "Approved, first step", note)
             return "pending"
         status = "approved" if approve else "declined"
         c.execute("UPDATE requests SET status=? WHERE id=?", (status, rid))
-        log(c, rid, actor["name"], status.capitalize(), note)
+        log(c, rid, name, status.capitalize(), note)
         return status
 
 

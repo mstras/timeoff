@@ -1,4 +1,11 @@
-{% extends "base.html" %}{% block body %}<h1>Settings</h1><div class="two"><div>
+{% extends "base.html" %}{% import "parts.html" as p with context %}{% block body %}<h1>Settings</h1><div class="two"><div>
+<h2 id="calendar">Company calendar</h2>
+{% if feed %}<p>This shows everyone's approved time off and holidays as its own calendar. It says only “Out” or “Remote”, never the type of leave.</p>
+{% if not public %}<p class="err">Google can't reach this address yet. Set BASE_URL to your public https address and restart, then come back here.</p>{% else %}<div class="acts"><a class="btn" href="{{ add }}" target="_blank" rel="noopener">Add to Google Calendar</a></div>{% endif %}
+<p class="soft">Be signed in to Google with the account that should have it. On a computer works best. Others can open the same link to add it for themselves. Google decides when to check for changes, so new leave can take up to a day to show.</p>
+{{ p.copy(feed, 'Company calendar link') }}<p class="soft">Anyone with this link can see who is away. Make a new one if it gets out.</p>
+<form method="post" action="/settings"><div class="acts"><button class="alt" name="action" value="feed" data-confirm="Make a new link? Calendars using the old one will stop updating.">Make a new link</button><button class="no" name="action" value="feed_off" data-confirm="Turn off the company calendar? Calendars using it will stop updating.">Turn off</button></div></form>
+{% else %}<p>Make a link that adds everyone's approved time off to Google Calendar as its own calendar. It says only “Out” or “Remote”, never the type of leave.</p><form method="post" action="/settings"><button name="action" value="feed">Make calendar link</button></form>{% endif %}
 <h2>Google Chat</h2>{% if s.chat_error %}<p class="err">Last message failed. {{ s.chat_error }}</p>{% endif %}<p>In a Chat space, open Apps and integrations, add a webhook, and paste its link here. Messages never say what type of leave it is.</p>
 <form method="post" action="/settings" class="stack"><label class="f"><span>New requests go to</span><input name="chat_approvals" value="{{ s.chat_approvals }}" placeholder="https://chat.googleapis.com/…" autocomplete="off"><small>A space for approvers.</small></label>
 <label class="f"><span>Who's out today goes to</span><input name="chat_team" value="{{ s.chat_team }}" placeholder="https://chat.googleapis.com/…" autocomplete="off"><small>Weekdays at 8 am, only when someone is away.</small></label>
