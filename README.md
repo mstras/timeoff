@@ -9,7 +9,7 @@ Self-hosted time off tracking for one company. Staff request leave from a phone 
 3. Open `http://your-server:8095`, enter the code and create the first admin.
 4. Under Admin, check the policy, then add people or import a CSV. Set opening balances on each person's page.
 
-While the repository is private, the server has to sign in before it can pull the image: `docker login ghcr.io` with a GitHub token that has `read:packages`. Or switch `image:` to `build: .` and run it from a clone.
+If the pull is refused, the image is still private: change its visibility in the GitHub package settings, or switch `image:` to `build: .` and run it from a clone.
 
 All settings are optional and listed in `.env.example`. Email needs `BASE_URL`, `SMTP_HOST` and `SMTP_FROM`.
 
