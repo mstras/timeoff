@@ -1,7 +1,7 @@
 {% macro req(r, who=False) %}<li><a href="/r/{{ r.id }}"><span><b>{{ r.name if who else when(r) }}</b><small>{% if who %}{{ when(r) }}, {% endif %}{{ r.type }}, {{ fmt(r.minutes, r.unit, r.day_minutes) }}</small></span><span class="st {{ r.status }}">{{ STATUS[r.status] }}</span></a></li>{% endmacro %}
 {% macro balances(bs, dm) %}
 {% for b in bs if b.tracked %}<section class="bal"><h3>{{ b.name }}</h3>
-<div class="left num{{ ' neg' if b.left < 0 }}">{{ fmt(b.left, b.unit, dm) }} <small>left</small></div>
+<div class="left{{ ' neg' if b.left < 0 }}">{{ fmt(b.left, b.unit, dm) }} <small>left</small></div>
 <div class="tiles" aria-hidden="true">{% for t in tiles(b, dm) %}<i class="t {{ t }}"></i>{% endfor %}</div>
 <div class="soft">{{ fmt(b.taken, b.unit, dm) }} taken, {{ fmt(b.booked, b.unit, dm) }} booked.{% if b.to_come > 0 %} {{ fmt(b.to_come, b.unit, dm) }} more to earn by {{ nice(b.yend) }}.{% elif b.yend.month != 12 %} Year ends {{ nice(b.yend) }}.{% endif %}{% if b.ahead %} Also {{ fmt(b.ahead, b.unit, dm) }} booked after {{ nice(b.yend) }}, from next year's days.{% endif %}</div></section>{% endfor %}
 <div class="key" aria-hidden="true"><span><i class="t taken"></i>Taken</span><span><i class="t booked"></i>Booked</span><span><i class="t"></i>Left</span>{% if bs|selectattr('to_come')|list %}<span><i class="t later"></i>Still to earn</span>{% endif %}</div>

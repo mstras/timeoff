@@ -1,6 +1,34 @@
-# Time Off
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/logo-dark.svg">
+    <img src="docs/images/logo-light.svg" alt="Time Off" width="300">
+  </picture>
+</h1>
 
-Self-hosted time off tracking for one company. Staff request leave from a phone or computer, approvers decide, and balances keep themselves.
+<p align="center">Self-hosted time off tracking for one company. Staff request leave from a phone or computer, approvers decide, and balances keep themselves.</p>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/hero-dark.png">
+    <img src="docs/images/hero.png" alt="The team calendar for a month on a computer, next to one person's balances on a phone" width="900">
+  </picture>
+</p>
+
+- **Balances you can see.** One square per day: taken, booked, or left.
+- **Requests that check themselves.** Staff see what a request uses, what it leaves and who else is out before they send it.
+- **Approvals from anywhere.** One or two steps, from the app or an email link, with Google Chat alerts.
+- **Private by default.** Coworkers see "Out", never the reason.
+- **Your rules.** Yearly or monthly accrual, carryover limits, waiting periods, blocked dates and US holidays.
+- **Payroll ready.** Excel reports in hours, plus a calendar link for Google Calendar and Outlook.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/phones-dark.png">
+    <img src="docs/images/phones.png" alt="Three phone screens: balances, a new request, and a request waiting for approval" width="900">
+  </picture>
+</p>
+
+<p align="center"><sub>Sample data. The names are made up.</sub></p>
 
 ## Install
 
