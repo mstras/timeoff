@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% block body %}
+<h1>{{ 'Record time off for ' ~ person.name if other else 'Request time off' }}</h1>
+{% if not balances %}<p>{{ 'This person has' if other else 'You have' }} no leave policy yet.</p>{% else %}
+<form method="post" action="/request" id="request" class="stack">{% if other %}<input type="hidden" name="person" value="{{ person.id }}">{% endif %}
+<fieldset class="f"><legend class="sr">Leave type</legend><div class="pick">{% for b in balances %}<label><input type="radio" name="type_id" value="{{ b.rule.type_id }}"{{ ' checked' if loop.first }}><span>{{ b.name }}</span></label>{% endfor %}</div></fieldset>
+<fieldset class="f"><legend>How much</legend><div class="pick">{% for v, l in (('full','Full days'),('am','Morning'),('pm','Afternoon'),('hours','Hours')) %}<label><input type="radio" name="part" value="{{ v }}"{{ ' checked' if v == 'full' }}><span>{{ l }}</span></label>{% endfor %}</div></fieldset>
+<div class="cols"><label class="f"><span>First day</span><input type="date" name="start" required></label>
+<label class="f" id="end"><span>Last day</span><input type="date" name="end"></label>
+<label class="f" id="hrs" hidden><span>Hours</span><input type="number" name="hours" min=".25" max="24" step=".25" inputmode="decimal"></label></div>
+<label class="f"><span>Note{{ '' if other else ' for your approver' }} (optional)</span><textarea name="note" maxlength="1000"></textarea></label>
+{% if other %}<label class="check"><input type="checkbox" name="override" value="1">Allow it even if it breaks the policy (balance, blocked dates, waiting period)</label>{% endif %}
+<div class="say" id="say" aria-live="polite"></div>
+<p class="err" hidden></p><div class="acts"><button>{{ 'Record time off' if other else 'Send request' }}</button></div></form>{% endif %}{% endblock %}

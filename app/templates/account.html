@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% import "parts.html" as p with context %}{% block body %}
+<div class="top"><h1>{{ me.name }}</h1><form method="post" action="/logout"><button class="alt">Sign out</button></form></div>
+<p class="soft">{{ me.email }}. {% if approvers %}Your time off is approved by {{ approvers|join(' and then ') }}.{% elif me.role == 'admin' %}Your time off is approved automatically, because no approver is set for you.{% else %}Your time off is approved by an admin.{% endif %}</p>
+<h2 id="calendar">Calendar link</h2><p>Add this address to Google Calendar (Other calendars, From URL) or Outlook (Add calendar, Subscribe from web) to see who is away. New leave can take several hours to appear, because those apps decide when to check.</p>
+{{ p.copy(feed, 'Calendar link') }}<form method="post" action="/account/feed"><button class="text" data-confirm="Make a new link? Calendars using the old one will stop updating.">Make a new link</button></form>
+<h2>Password</h2><form method="post" action="/account/password" class="stack">{% if me.pw %}<label class="f"><span>Current password</span><input type="password" name="old" autocomplete="current-password" required></label>{% endif %}
+<label class="f"><span>New password</span><input type="password" name="new" autocomplete="new-password" minlength="10" required><small>At least 10 characters.</small></label><p class="err" hidden></p><button>Change password</button></form>
+<h2 id="two-step">Two-step sign-in</h2>
+{% if me.totp_on %}<p>On. You enter a code from your authenticator app after your password.</p><details><summary>Turn it off</summary><form method="post" action="/account/2fa" class="stack"><label class="f"><span>Code from your app</span><input name="code" inputmode="numeric" autocomplete="one-time-code" required></label><button name="action" value="off" class="no">Turn off</button></form></details>
+{% elif qr %}<p>Scan this with an authenticator app, then enter the code it shows.</p><div class="qr">{{ qr|safe }}</div><p class="soft">Or type this key: {{ me.totp }}</p>
+<form method="post" action="/account/2fa" class="stack"><label class="f"><span>Code</span><input name="code" inputmode="numeric" autocomplete="one-time-code" required></label><button name="action" value="on">Turn on</button></form>
+{% else %}<p>Ask for a code from your phone as well as your password. Signing in with Google uses Google's own checks instead.</p><form method="post" action="/account/2fa"><button name="action" value="start" class="alt">Set up</button></form>{% endif %}
+<p class="soft">Time Off {{ version }}</p>{% endblock %}

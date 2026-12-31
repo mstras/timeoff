@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>{% block title %}Time Off{% endblock %}</title>
+<link rel="stylesheet" href="/static/app.css?v={{ version }}"><link rel="icon" href="/static/icon.svg"><link rel="apple-touch-icon" href="/static/apple.png">
+<link rel="manifest" href="/static/manifest.json"><meta name="theme-color" content="#123047"><script src="/static/app.js?v={{ version }}" defer></script></head>
+<body>
+{% macro mark() %}<svg viewBox="0 0 32 32" aria-hidden="true"><image href="/static/icon.svg" width="32" height="32"/></svg>{% endmacro %}
+{% if me and not bare %}<nav aria-label="Main">
+<a class="mark" href="/">{{ mark() }}Time Off</a>
+{% macro tab(href, label, on, n=0, cls='') %}<a href="{{ href }}" class="{{ cls }}"{% if on %} aria-current="page"{% endif %}>{{ label }}{% if n %} <span class="count">{{ n }}<span class="sr"> waiting</span></span>{% endif %}</a>{% endmacro %}
+{{ tab('/', 'Home', path in ('/', '/request', '/history')) }}
+{{ tab('/calendar', 'Calendar', path == '/calendar') }}
+{% if approver %}{{ tab('/approvals', 'Approvals', path == '/approvals', waiting) }}{% endif %}
+{% if me.role == 'admin' %}{{ tab('/admin', 'Admin', path.startswith(('/admin','/people','/policies','/holidays','/reports','/settings'))) }}{% endif %}
+{{ tab('/account', 'Account', path == '/account', 0, 'end') }}
+</nav>{% endif %}
+<main class="{% block cls %}{% endblock %}">
+{% if flash %}<p class="{{ 'err' if flash.bad else 'flash' }}" role="status">{{ flash.m }}</p>{% endif %}
+{% block body %}{% endblock %}
+</main></body></html>

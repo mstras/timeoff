@@ -1,0 +1,17 @@
+# Copy this file to an empty folder and run:  docker compose up -d
+# Then read the setup code:                   docker compose logs timeoff
+services:
+  timeoff:
+    image: ghcr.io/mstras/timeoff:latest
+    # build: .          # use this instead of "image" to build from the source
+    container_name: timeoff
+    restart: unless-stopped
+    ports:
+      - "${TIMEOFF_PORT:-8095}:8080"
+    env_file:
+      - path: .env
+        required: false
+    volumes:
+      - ./data:/data
+      # Keep backups on another disk: mount it and set BACKUP_DIR=/backups in .env
+      # - /path/to/other/disk:/backups

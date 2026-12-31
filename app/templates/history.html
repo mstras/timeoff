@@ -1,0 +1,3 @@
+{% extends "base.html" %}{% import "parts.html" as p with context %}{% block body %}<h1>Your history</h1>
+<h2>Requests</h2>{% if reqs %}<ul class="list">{% for r in reqs %}{{ p.req(r) }}{% endfor %}</ul>{% else %}<p class="empty">No requests yet.</p>{% endif %}
+<h2>Balance changes</h2><p class="soft">What was added or removed, apart from the leave you took.</p>{{ p.ledger(ledger, person.day_minutes) }}{% endblock %}

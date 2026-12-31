@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block body %}<h1>{{ p.name }}</h1><p class="soft">Used by {{ n }} {{ 'person' if n == 1 else 'people' }}. Changes apply to the whole of the current leave year, and balances update when you save. Past years stay as they were.</p>
+<form method="post" action="/policies/{{ p.id }}" class="stack"><label class="f"><span>Policy name</span><input name="name" value="{{ p.name }}" required></label>
+{% for t in types %}{% set r = rules.get(t.id) %}<label class="check"><input type="checkbox" name="on_{{ t.id }}" value="1" data-toggles="r{{ t.id }}"{{ ' checked' if r }}><b>{{ t.name }}</b></label><div id="r{{ t.id }}">
+{% if t.tracked %}<div class="cols"><label class="f"><span>Days per year</span><input type="number" step="any" min="0" name="days_{{ t.id }}" value="{{ '%g' % r.days if r else 0 }}"></label>
+<label class="f"><span>Added</span><select name="accrual_{{ t.id }}"><option value="yearly">All at the start of the year</option><option value="monthly"{{ ' selected' if r and r.accrual == 'monthly' }}>One twelfth each month</option></select></label>
+<label class="f"><span>Leave year starts</span><select name="basis_{{ t.id }}"><option value="calendar">January 1</option><option value="hire"{{ ' selected' if r and r.basis == 'hire' }}>On their hire date</option></select></label>
+<label class="f"><span>Most days carried over</span><input type="number" step="any" min="0" name="carry_{{ t.id }}" value="{{ '%g' % r.carry_cap if r and r.carry_cap is not none else ('' if r else 0) }}"><small>0 for none, empty for no limit.</small></label>
+<label class="f"><span>Can go below zero by</span><input type="number" step="any" min="0" name="over_{{ t.id }}" value="{{ '%g' % r.overdraft if r else 0 }}"><small>Days.</small></label>{% else %}<div class="cols">{% endif %}
+<label class="f"><span>Waiting period</span><input type="number" min="0" name="wait_{{ t.id }}" value="{{ r.waiting_days if r else 0 }}"><small>Days after the start date before it can be used.</small></label></div>
+{% if t.tracked %}<label class="check"><input type="checkbox" name="prorate_{{ t.id }}" value="1"{{ ' checked' if not r or r.prorate }}>New hires get a share of the first year, by month</label>{% endif %}<br></div>{% endfor %}
+<p class="err" hidden></p><div class="acts"><button>Save policy</button></div></form>
+{% if not n %}<form method="post" action="/policies/{{ p.id }}/delete"><div class="acts"><button class="no" data-confirm="Delete this policy?">Delete policy</button></div></form>{% endif %}{% endblock %}

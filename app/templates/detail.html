@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block body %}{% set r = req %}
+<div class="top"><h1>{% if viewer.id == r.user_id %}{{ when(r) }}{% else %}{{ r.name }}, {{ when(r) }}{% endif %}</h1><span class="st {{ r.status }}">{{ STATUS[r.status] }}</span></div>
+<dl class="facts"><dt>Type<dd>{{ r.type }}<dt>Amount<dd>{{ fmt(r.minutes, r.unit, r.day_minutes) }}
+{% if bal and bal.tracked %}<dt>Balance<dd>{{ fmt(bal.left, bal.unit, r.day_minutes) }} left{{ ' after this' if r.status in ('pending','approved') and r.end <= bal.yend|string }}{{ ' for the current year. This leave comes from next year’s days' if r.start > bal.yend|string }}{% if bal.to_come > 0 %}, {{ fmt(bal.to_come, bal.unit, r.day_minutes) }} still to earn this year{% endif %}{% endif %}
+{% if r.note %}<dt>Note<dd>{{ r.note }}{% endif %}
+{% if r.status == 'pending' %}<dt>Waiting for<dd>{{ waiting_names|join(' or ') or 'An admin. No other admin is active' }}{% endif %}
+{% if viewer.id != r.user_id %}<dt>Team<dd>{% if others %}{% for o in others %}{{ o.name }} ({{ when(o) }}{{ ', waiting' if o.status == 'pending' }}){{ ', ' if not loop.last }}{% endfor %}{% else %}Nobody else is away{% endif %}{% endif %}</dl>
+{% if decide %}<form method="post" action="{{ '/decide/' ~ token if token else '/r/' ~ r.id ~ '/decide' }}" class="stack"><input type="hidden" name="step" value="{{ r.step }}">
+<label class="f"><span>Note to {{ r.name.split()[0] }}</span><textarea name="note" maxlength="1000"></textarea><small>Needed if you decline.</small></label>
+<p class="err" hidden></p><div class="acts"><button name="choice" value="approve">Approve</button><button name="choice" value="decline" class="no">Decline</button></div></form>{% endif %}
+{% if cancel %}<form method="post" action="/r/{{ r.id }}/cancel"><div class="acts"><button class="no" data-confirm="Cancel this time off? The days go back to the balance.">Cancel this time off</button></div></form>{% endif %}
+{% if not token %}<h2>What happened</h2><ul class="list">{% for l in log %}<li><div class="row"><span><b>{{ l.action }}</b> by {{ l.actor }}{% if l.note %}<small>{{ l.note }}</small>{% endif %}</span><span class="soft nowrap">{{ l.at|dt }}</span></div></li>{% endfor %}</ul>{% endif %}{% endblock %}

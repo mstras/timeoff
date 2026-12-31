@@ -1,0 +1,4 @@
+{% extends "base.html" %}{% import "parts.html" as p with context %}{% block body %}<h1>Approvals</h1>
+<h2>Waiting for you</h2>{% if queue %}<ul class="list">{% for r in queue %}{{ p.req(r, True) }}{% endfor %}</ul>{% else %}<p class="empty">Nothing is waiting for you.</p>{% endif %}
+{% if elsewhere %}<h2>Waiting for someone else</h2><p class="soft">As an admin you can decide these too.</p><ul class="list">{% for r in elsewhere %}{{ p.req(r, True) }}{% endfor %}</ul>{% endif %}
+{% if recent %}<h2>Recently decided</h2><ul class="list">{% for r in recent %}{{ p.req(r, True) }}{% endfor %}</ul>{% endif %}{% endblock %}

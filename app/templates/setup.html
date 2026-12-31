@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block cls %}narrow{% endblock %}{% block body %}<h1>Set up Time Off</h1><p>This makes the first admin account.</p>
+<form method="post" action="/setup"><label class="f"><span>Setup code</span><input name="code" autocomplete="off" required><small>Printed in the container log.</small></label>
+<label class="f"><span>Your name</span><input name="name" autocomplete="name" required></label><label class="f"><span>Email</span><input type="email" name="email" autocomplete="username" required></label>
+<label class="f"><span>Your start date at the company</span><input type="date" name="start" max="{{ t }}" required></label>
+<label class="f"><span>Password</span><input type="password" name="pw" autocomplete="new-password" minlength="10" required><small>At least 10 characters.</small></label><p class="err" hidden></p><button>Create account</button></form>{% endblock %}

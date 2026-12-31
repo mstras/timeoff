@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% import "parts.html" as p with context %}{% block body %}
+<div class="top"><h1>Your time off</h1><a class="btn" href="/request">Request time off</a></div>
+<div class="two"><div>
+{% if balances %}{{ p.balances(balances, me.day_minutes) }}{% else %}<p class="empty">You don't have a leave policy yet. Ask an admin to choose one for you.</p>{% endif %}
+</div><div>
+<h2>Your requests</h2>
+{% if mine %}<ul class="list">{% for r in mine %}{{ p.req(r) }}{% endfor %}</ul>{% else %}<p class="empty">Nothing coming up.</p>{% endif %}
+{% if past %}<p><a href="/history">Past requests and balance history</a></p>{% endif %}
+<h2>Away today</h2>
+{% if today %}<ul class="list">{% for a in today %}<li><div class="row"><b>{{ a.name }}</b><span class="soft">{{ a.label }}{{ {'am':', morning','pm':', afternoon','hours':', part of the day'}.get(a.part,'') }}</span></div></li>{% endfor %}</ul>{% else %}<p class="empty">Everyone is in.</p>{% endif %}
+{% if week %}<h2>In the next week</h2><ul class="list">{% for a in week %}<li><div class="row"><b>{{ a.name }}</b><span class="soft">{{ when(a) }}</span></div></li>{% endfor %}</ul>{% endif %}
+{% if hol %}<p class="soft">Next holiday: {{ hol.name }}, {{ nice(D(hol.day)) }}.</p>{% endif %}
+</div></div>{% endblock %}

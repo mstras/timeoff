@@ -1,0 +1,2 @@
+{% extends "base.html" %}{% block cls %}narrow{% endblock %}{% block body %}<h1>Reset your password</h1>
+{% if mail %}<form method="post" action="/forgot"><label class="f"><span>Email</span><input type="email" name="email" autocomplete="username" required></label><button>Send reset link</button></form>{% else %}<p>Ask an admin for a new sign-in link. They can copy one from your page under People.</p>{% endif %}<p><a href="/login">Back to sign in</a></p>{% endblock %}
